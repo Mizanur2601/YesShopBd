@@ -1226,6 +1226,14 @@ input,select,textarea{border:1px solid #e2e8f0;border-radius:14px;background:#ff
 @keyframes ordshine{0%,55%{left:-60%}100%{left:130%}}
 @media(prefers-reduced-motion:reduce){.order-now,.order-now::after{animation:none}}
 @media(max-width:900px){.hero-side{order:-1}.hero-show{order:0}.order-now{padding:14px 30px;font-size:20px}}
+/* button sits ON the picture */
+.hs-stage .ord-over{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:7px;width:max-content;max-width:94%}
+.ord-over small{font:700 11px Inter,sans-serif;letter-spacing:.08em;color:#fff;background:rgba(15,23,42,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:4px 12px;border-radius:999px;white-space:nowrap}
+.hs-stage .order-now{font-size:20px;padding:13px 30px;box-shadow:0 16px 30px -10px rgba(15,23,42,.6),inset 0 0 0 2px rgba(255,255,255,.35)}
+@media(max-width:480px){.hs-stage .order-now{font-size:17px;padding:11px 22px;gap:10px}.hs-stage .ord-over{bottom:12px}}
+.hs-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg,rgba(15,23,42,0) 0%,rgba(15,23,42,.88) 52%,#0f172a 100%);z-index:2;pointer-events:none;border-radius:0 0 26px 26px}
+.hs-stage .ord-over{bottom:14px}
+.hs-stage::after{height:40%;background:linear-gradient(180deg,rgba(15,23,42,0) 0%,rgba(15,23,42,.92) 42%,#0f172a 62%)}
 </style>
 <meta property="og:description" content="YES SHOP BD — কাঠের ডিজাইনের XO গেম বোর্ড, কাঁচা হলুদ ও এলোভেরা সমৃদ্ধ হারবাল সাবান ও LED অর্গানাইজার। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।">
 <meta property="og:type" content="website">
@@ -1324,7 +1332,7 @@ input,select,textarea{border:1px solid #e2e8f0;border-radius:14px;background:#ff
       </div>
       <div class="mini-trust" id="miniTrust"></div>
     </div>
-    <div class="hero-side"><div class="ord-cta"><button type="button" class="order-now" data-act="heroorder" aria-label="এখনই অর্ডার করুন"><svg class="ic"><use href="#i-cart"/></svg><b>ORDER NOW</b><svg class="ic"><use href="#i-arrow"/></svg></button><small>✦ LIMITED TIME OFFER ✦</small></div><div class="hero-show reveal" id="heroShow"></div></div>
+    <div class="hero-side"><div class="hero-show reveal" id="heroShow"></div></div>
   </div>
 </section>
 
@@ -2048,7 +2056,7 @@ window.BOOKMARKO_CONFIG = {
     var list = heroList(); if (!list.length) return;
     heroIdx = heroIdx % list.length;
     var p = list[heroIdx], v = p.variants[defV(p)];
-    $('#heroShow').innerHTML = '<div class="hs-stage" data-act="open" data-id="' + esc(p.id) + '" style="cursor:pointer"><span class="hs-tag"><i></i>' + esc(p.title) + ' • ' + money(v.price) + '</span>' + media(p, 0) + '</div>' +
+    $('#heroShow').innerHTML = '<div class="hs-stage" data-act="open" data-id="' + esc(p.id) + '" style="cursor:pointer"><span class="hs-tag"><i></i>' + esc(p.title) + ' • ' + money(v.price) + '</span>' + media(p, 0) + '<div class="ord-over"><button type="button" class="order-now" data-act="heroorder" aria-label="এখনই অর্ডার করুন"><svg class="ic"><use href="#i-cart"/></svg><b>ORDER NOW</b><svg class="ic"><use href="#i-arrow"/></svg></button><small>✦ LIMITED TIME OFFER ✦</small></div></div>' +
       '<div class="hs-tabs">' + list.map(function (q, i) { var qv = q.variants[defV(q)]; return '<button class="hs-tab' + (i === heroIdx ? ' on' : '') + '" data-act="hero" data-i="' + i + '">' + media(q, 0) + '<span><b>' + esc(q.title) + '</b><small>' + rng(q) + '</small></span></button>'; }).join('') + '</div>';
   }
 
