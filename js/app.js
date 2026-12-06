@@ -106,11 +106,12 @@
 
   /* ---------- logo ---------- */
   function logoHTML(light) {
-    return '<span class="logo-mark"><img src="img/logo.png" alt="" onerror="this.parentElement.classList.add(\'noimg\');this.remove()"><b class="logo-fallback">Y</b></span><span class="logo-text"><b>' + esc(C.brand.name) + '</b><small>' + esc(C.brand.tagline) + '</small></span>';
+    return '<span class="logo-mark"><img src="' + esc(C.brand.logo || 'img/logo.png') + '" alt="" onerror="this.parentElement.classList.add(\'noimg\');this.remove()"><b class="logo-fallback">Y</b></span><span class="logo-text"><b>' + esc(C.brand.name) + '</b><small>' + esc(C.brand.tagline) + '</small></span>';
   }
 
   /* ---------- static sections ---------- */
-  var NAV = [['home', 'হোম'], ['spotlight', 'বিশেষ পণ্য'], ['products', 'সব পণ্য'], ['why', 'কেন আমরা'], ['faq', 'জিজ্ঞাসা']];
+  var NL = C.navLabels || {};
+  var NAV = [['home', NL.home || 'হোম'], ['spotlight', NL.spotlight || 'বিশেষ পণ্য'], ['products', NL.products || 'সব পণ্য'], ['why', NL.why || 'কেন আমরা'], ['faq', NL.faq || 'জিজ্ঞাসা']];
 
   function renderStatic() {
     var ct = C.contact;
@@ -145,7 +146,7 @@
 
     /* payment */
     $('#payGrid').innerHTML = C.payments.map(function (p) {
-      return '<div class="pay-card reveal' + (p.id === 'cod' ? ' cod' : '') + '"><div class="pay-logo pay-logo-img"><img src="' + p.logo + '" alt=""></div><h3>' + esc(p.name) + '</h3><p>' + esc(p.sub) + '</p></div>';
+      return '<div class="pay-card reveal' + (p.id === 'cod' ? ' cod' : '') + '"><div class="pay-logo pay-logo-img"><img src="' + esc(p.logo) + '" alt=""></div><h3>' + esc(p.name) + '</h3><p>' + esc(p.sub) + '</p></div>';
     }).join('');
     var d = C.delivery;
     $('#delivCards').innerHTML =
@@ -247,7 +248,7 @@
 
     $('#footerBottom').innerHTML =
       '<div>© ' + bn(new Date().getFullYear()) + ' ' + esc(C.brand.name) + '. সর্বস্বত্ব সংরক্ষিত (All Rights Reserved).</div>' +
-      '<div class="fb-pay">' + C.payments.map(function (p) { return '<span class="pchip pchip-logo" title="' + esc(p.name) + '"><img src="' + p.logo + '" alt="' + esc(p.name) + '"></span>'; }).join('') + '</div>' +
+      '<div class="fb-pay">' + C.payments.map(function (p) { return '<span class="pchip pchip-logo" title="' + esc(p.name) + '"><img src="' + esc(p.logo) + '" alt="' + esc(p.name) + '"></span>'; }).join('') + '</div>' +
       '<div class="fb-cod">' + ic('truck') + 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি</div>' +
       '<button class="fb-top" data-act="top">' + ic('up') + 'উপরে যান</button>';
 
@@ -542,7 +543,7 @@
     var t = totals();
     if (!t.ls.length) { toast('আগে কার্টে পণ্য যোগ করুন।', 'warn'); openP('cart'); return; }
     var cu = store.get(K.cust, {});
-    var pays = C.payments.map(function (p, i) { return '<label class="payopt"><input type="radio" name="pay" value="' + esc(p.id) + '"' + (i === 0 ? ' checked' : '') + '><img class="plogo" src="' + p.logo + '" alt="">' + esc(p.name) + '</label>'; }).join('');
+    var pays = C.payments.map(function (p, i) { return '<label class="payopt"><input type="radio" name="pay" value="' + esc(p.id) + '"' + (i === 0 ? ' checked' : '') + '><img class="plogo" src="' + esc(p.logo) + '" alt="">' + esc(p.name) + '</label>'; }).join('');
     $('#checkoutBody').innerHTML = '<form class="co" id="coForm" novalidate><div class="co-head"><h2>চেকআউট</h2><p>সঠিক তথ্য দিন—আমরা ফোনে/WhatsApp এ কনফার্ম করব।</p><div class="co-badges"><span>🔒 নিরাপদ অর্ডার</span><span>🚚 সারা দেশে ডেলিভারি</span><span>💵 ক্যাশ অন ডেলিভারি</span></div></div><div class="co-main"><section class="co-sec"><h4 class="co-h"><b>১</b>ডেলিভারি তথ্য</h4><div class="fg">' +
       '<div class="fg2"><div class="fl"><label for="coName">আপনার নাম <span class="req">*</span></label><input class="inp" id="coName" name="name" autocomplete="name" value="' + esc(cu.name || '') + '" placeholder="পূর্ণ নাম"><div class="err">সঠিক নাম লিখুন (কমপক্ষে ২ অক্ষর)</div></div>' +
       '<div class="fl"><label for="coPhone">মোবাইল নম্বর <span class="req">*</span></label><input class="inp" id="coPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" value="' + esc(cu.phone || '') + '" placeholder="01XXXXXXXXX"><div class="err">সঠিক বাংলাদেশি মোবাইল নম্বর দিন (১১ ডিজিট)</div></div></div>' +
@@ -757,13 +758,18 @@ var locationData = {
   async function submitOrder(e) {
     e.preventDefault();
     var form = e.target; if (!validate(form)) return;
+    if (FB_ON) { // অর্ডারের ঠিক আগে লাইভ স্টক যাচাই
+      var b0 = $('#coSubmit'), l0 = b0.innerHTML; b0.disabled = true; b0.innerHTML = 'স্টক যাচাই হচ্ছে…';
+      lastClamp = false; await loadStock(); b0.disabled = false; b0.innerHTML = l0;
+      if (!S.cart.length || lastClamp) { lastClamp = false; toast('স্টক পরিবর্তন হয়েছে — কার্ট আপডেট করা হয়েছে। আবার দেখে নিন।', 'warn'); return; }
+    }
     var t = totals(); if (!t.ls.length) return;
     var sel = $('input[name="pay"]:checked'), p = C.payments.filter(function (x) { return x.id === sel.value; })[0];
     var cust = { name: $('#coName').value.trim(), phone: normPhone(bnToEn($('#coPhone').value)), email: $('#coEmail').value.trim(), district: $('#coDist').value, upazila: $('#coThana').value, address: $('#coAddr').value.trim(), note: $('#coNote').value.trim() };
     store.set(K.cust, { name: cust.name, phone: cust.phone, email: cust.email, district: cust.district, upazila: cust.upazila, address: cust.address });
     var o = {
       no: orderNo(), ts: Date.now(), status: 'received',
-      items: t.ls.map(function (l) { return { id: l.p.id, title: l.p.title, variant: l.v.name, details: prodDetails(l.p, l.v), qty: l.qty, price: l.v.price, line: l.line }; }),
+      items: t.ls.map(function (l) { return { id: l.p.id, vi: l.vi, title: l.p.title, variant: l.v.name, details: prodDetails(l.p, l.v), qty: l.qty, price: l.v.price, line: l.line }; }),
       sub: t.sub, disc: t.disc, coupon: t.disc ? S.coupon : '', ship: t.ship, total: t.total, zone: S.zone,
       cust: cust, pay: p.id, payName: p.name, trx: p.manual ? $('#coTrx').value.trim() : ''
     };
@@ -775,6 +781,11 @@ var locationData = {
         var res = await fetch(C.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), signal: ac.signal });
         clearTimeout(to); sent = res.ok;
       } catch (err) { sent = false; }
+    }
+    if (FB_ON) { // Firebase এ অর্ডার সেভ (admin.html এ দেখা যাবে)
+      var fbOk = false;
+      try { var fr = await fbFetch('orders/' + encodeURIComponent(o.no), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); fbOk = fr.ok; } catch (err2) { fbOk = false; }
+      sent = (sent === true || fbOk) ? true : false;
     }
     var orders = store.get(K.orders, []); orders.unshift(o); store.set(K.orders, orders.slice(0, 30));
     S.cart = []; S.coupon = ''; S.couponMsg = null; saveCart(); renderCartUI();
@@ -820,9 +831,9 @@ var locationData = {
   function showConfirm(o, sent) {
     LASTORDER = o;
     var msg = orderMessage(o), link = waLink(msg);
-    $('#confirmBody').innerHTML = '<div class="ok-wrap"><div class="ok-ico">' + ic('check') + '</div><h2>ধন্যবাদ, ' + esc(o.cust.name.split(' ')[0]) + '!</h2><p>আপনার অর্ডারটি গ্রহণ করা হয়েছে।</p><div class="ono">' + esc(o.no) + '</div>' +
+    $('#confirmBody').innerHTML = '<div class="ok-wrap"><div class="ok-ico">' + ic('check') + '</div><h2>ধন্যবাদ, ' + esc(o.cust.name.split(' ')[0]) + '!</h2><p>' + (sent === true ? 'আপনার অর্ডারটি গ্রহণ করা হয়েছে।' : 'অর্ডার তৈরি হয়েছে — নিচের বাটনে WhatsApp এ পাঠিয়ে নিশ্চিত করুন।') + '</p><div class="ono">' + esc(o.no) + '</div>' +
       '<div class="ok-box"><div><span>পেমেন্ট</span><b>' + esc(o.payName) + '</b></div><div><span>ডেলিভারি</span><b>' + esc(o.cust.district) + '</b></div><div><span>সর্বমোট</span><b style="color:var(--ind)">' + money(o.total) + '</b></div></div>' +
-      (sent === false ? '<div class="note">সার্ভারে অর্ডার পাঠানো যায়নি। অনুগ্রহ করে নিচের বাটনে WhatsApp এ অর্ডারটি পাঠিয়ে নিশ্চিত করুন।</div>' : '') +
+      (sent !== true ? '<div class="note">সার্ভারে অর্ডার পাঠানো যায়নি। অনুগ্রহ করে নিচের বাটনে WhatsApp এ অর্ডারটি পাঠিয়ে নিশ্চিত করুন।</div>' : '') +
       (waOK ? '<a class="btn btn-wa btn-lg btn-block" href="' + link + '" target="_blank" rel="noopener">' + ic('chat') + 'WhatsApp এ অর্ডার পাঠান</a>' :
         '<div class="note">অর্ডার নম্বরটি সংরক্ষণ করুন। নিচের বাটনে অর্ডারের বিবরণ কপি করে আমাদের পাঠান।</div><button class="btn btn-wa btn-lg btn-block" data-act="copy-msg">' + ic('copy') + 'অর্ডারের বিবরণ কপি করুন</button>') +
       '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="slip">অর্ডার স্লিপ ডাউনলোড করুন</button><div class="note" style="margin-top:10px">🎁 রিভিউ দিলে ২য় অর্ডারে ৫% ছাড়—স্লিপে QR কোড আছে।</div><button class="btn btn-outline btn-block" style="margin-top:10px" data-act="shop-close">আরও পণ্য দেখুন</button></div>';
@@ -998,10 +1009,44 @@ var locationData = {
 
   function restartHero() { clearInterval(heroTimer); heroTimer = setInterval(function () { if (document.hidden || document.body.classList.contains('lock')) return; heroIdx++; renderHero(); }, 6000); }
 
+  /* ---------- Firebase: live stock + order save (config.js → firebase.databaseURL) ---------- */
+  var FBC = C.firebase || {};
+  var FB_ON = !!(FBC.databaseURL && /^https:\/\//.test(FBC.databaseURL));
+  function fbFetch(path, opt, ms) {
+    var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, ms || 9000);
+    opt = opt || {}; opt.signal = ac.signal;
+    return fetch(FBC.databaseURL.replace(/\/+$/, '') + '/' + path + '.json', opt).then(function (r) { clearTimeout(to); return r; }, function (e) { clearTimeout(to); throw e; });
+  }
+  var lastClamp = false;
+  function clampCart() { // কার্টের পরিমাণ স্টকের বেশি হলে কমিয়ে দেয়; পরিবর্তন হলে true
+    var ch = false;
+    S.cart = S.cart.filter(function (i) {
+      var v = getP(i.id).variants[i.v];
+      if (v.stock <= 0) { ch = true; return false; }
+      if (i.qty > v.stock) { i.qty = v.stock; ch = true; }
+      return true;
+    });
+    if (ch) saveCart();
+    return ch;
+  }
+  function applyStock(map) {
+    PRODUCTS.forEach(function (p) { p.variants.forEach(function (v, i) { var n = map[p.id + '_' + i]; if (typeof n === 'number' && n >= 0) v.stock = n; }); });
+    if (clampCart()) lastClamp = true;
+    renderProducts(); renderFeatured(); renderSpotlight(); renderRecent(); renderHero(); renderCartUI(); initReveal();
+  }
+  function loadStock() {
+    if (!FB_ON) return Promise.resolve(false);
+    return fbFetch('stock').then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      if (!m || typeof m !== 'object') return false;
+      applyStock(m); return true;
+    }).catch(function () { return false; });
+  }
+
   /* ---------- init ---------- */
   try {
     renderStatic(); renderChips(); renderProducts(); renderFeatured(); renderSpotlight(); renderDuo(); renderRecent(); renderHero(); renderCartUI(); renderCompareTray();
     restartHero(); initReveal(); onScroll();
+    loadStock();
   } catch (err) {
     console.error(err);
     $('#productGrid').innerHTML = '<div class="empty"><div class="ico">' + ic('info') + '</div><h3>কিছু একটা সমস্যা হয়েছে</h3><p>পেজটি লোড করা যায়নি।</p><button class="btn btn-primary" onclick="location.reload()">আবার চেষ্টা করুন</button></div>';

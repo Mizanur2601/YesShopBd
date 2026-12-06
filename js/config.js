@@ -181,6 +181,18 @@ window.BOOKMARKO_CONFIG = {
      orderEndpoint এ URL দিলে প্রতিটি অর্ডার JSON POST হবে (যেমন Cloudflare Worker → Firebase/Courier API)।
      ফাঁকা থাকলে অর্ডার localStorage এ সেভ হয় + WhatsApp message তৈরি হয়। */
   orderEndpoint: "",
+
+  /* ---------- Firebase (live stock + order dashboard) ----------
+     Firebase Console → Project settings → Your apps (Web) থেকে মানগুলো কপি করে বসাও।
+     databaseURL ফাঁকা থাকলে Firebase বন্ধ থাকে (সাইট আগের মতোই চলবে)। */
+  firebase: {
+    apiKey: "AIzaSyDXW9d2seqpnTAsJemx-VTFgcn8tweZyY8",
+    authDomain: "yesshopbd-794ac.firebaseapp.com",
+    databaseURL: "https://yesshopbd-794ac-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "yesshopbd-794ac",
+    storageBucket: "",        // ছবি আপলোডের জন্য (যেমন: yesshopbd-794ac.firebasestorage.app) — না দিলে ছবির URL পেস্ট করতে হবে
+    appId: "1:895585686614:web:7fc67da7d7dbad949c97f7"
+  },
   orderPrefix: "YS",
 
   /* ---------- Districts ---------- */

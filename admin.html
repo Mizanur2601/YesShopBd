@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111434">
+<title>Admin — YES SHOP BD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- Firebase সেটআপ না থাকলে -->
+<section id="setup" class="center" hidden>
+  <div class="box">
+    <h1>Firebase সেটআপ বাকি</h1>
+    <p><code>js/config.js</code> এর <code>firebase</code> অংশে apiKey, authDomain, databaseURL, projectId, appId বসান। বিস্তারিত: <code>FIREBASE-SETUP.md</code></p>
+  </div>
+</section>
+
+<!-- Login -->
+<section id="login" class="center" hidden>
+  <form class="box" id="loginForm" autocomplete="on">
+    <div class="brand">YES SHOP BD <small>ADMIN</small></div>
+    <label>ইমেইল<input type="email" id="lgEmail" autocomplete="username" required></label>
+    <label>পাসওয়ার্ড<input type="password" id="lgPass" autocomplete="current-password" required></label>
+    <div class="err" id="lgErr" role="alert"></div>
+    <button class="btn pri" type="submit" id="lgBtn">লগইন</button>
+  </form>
+</section>
+
+<!-- App -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">YES SHOP BD <small>ADMIN</small></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="dash" class="on">ড্যাশবোর্ড</button>
+      <button data-tab="orders">অর্ডার <i id="newBadge" hidden></i></button>
+      <button data-tab="stock">স্টক</button>
+      <button data-tab="products">পণ্য</button>
+      <button data-tab="site">সাইট সেটিংস</button>
+    </nav>
+    <div class="top-r">
+      <a class="btn ghost sm" href="index.html" target="_blank" rel="noopener">সাইট দেখুন</a>
+      <button class="btn ghost sm" id="logoutBtn">লগআউট</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <main>
+    <div class="bar" id="periodBar">
+      <button data-p="today">আজ</button>
+      <button data-p="7">৭ দিন</button>
+      <button data-p="30">৩০ দিন</button>
+      <button data-p="all" class="on">সব</button>
+    </div>
+
+    <!-- Dashboard -->
+    <section id="tab-dash">
+      <div class="grid kpi" id="kpi"></div>
+      <div class="two">
+        <div class="card"><h2>গত ১৪ দিনের অর্ডার <small>(কনফার্ম টাকা ও সংখ্যা)</small></h2><div id="chart" class="chart"></div></div>
+        <div class="card"><h2>স্টক অবস্থা</h2><div id="stockSum"></div></div>
+      </div>
+      <div class="two">
+        <div class="card"><h2>সবচেয়ে বেশি বিক্রি <small>(বাতিল ছাড়া)</small></h2><div id="topProd"></div></div>
+        <div class="card"><h2>অর্ডার স্ট্যাটাস</h2><div id="stBreak"></div></div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section id="tab-orders" hidden>
+      <div class="filters">
+        <input type="search" id="oSearch" placeholder="নাম, ফোন বা অর্ডার নম্বর…">
+        <select id="oStatus"></select>
+        <button class="btn ghost sm" id="csvBtn">CSV ডাউনলোড</button>
+      </div>
+      <div id="orderList" class="olist"></div>
+    </section>
+
+    <!-- Stock -->
+    <section id="tab-stock" hidden>
+      <div class="filters">
+        <button class="btn pri sm" id="saveAllStock">সব পরিবর্তন সেভ</button>
+        <button class="btn ghost sm" id="seedStock">Firebase এ স্টক চালু করুন</button>
+        <span class="hint">নিচে স্টক বদলে সেভ করলে সাইটে সাথে সাথে বদলে যাবে। অর্ডার কনফার্ম করলে স্টক নিজে কমবে।</span>
+      </div>
+      <div class="card tbl-wrap"><table id="stockTbl"></table></div>
+    </section>
+
+    <!-- Products -->
+    <section id="tab-products" hidden></section>
+
+    <!-- Site settings -->
+    <section id="tab-site" hidden></section>
+  </main>
+</div>
+
+<!-- Order modal -->
+<div id="modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <button class="x" id="mClose" aria-label="বন্ধ">×</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/admin-site.js"></script>
+</body>
+</html>
